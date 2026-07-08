@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="漫画转生 Manga Tensei — reincarnate your manga library between Mihon, Tachiyomi forks, Tachimanga, Aidoku, Paperback and Mangayomi, entirely in your browser." />
+  <meta property="og:title" content="漫画转生 Manga Tensei" />
+  <meta property="og:description" content="漫画备份格式转换器:Mihon / Tachiyomi 系 / Tachimanga / Aidoku 备份互转,全程浏览器本地完成。Convert manga backups between reader apps, entirely in your browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://janlery.github.io/manga-tensei/" />
+  <title>漫画转生 MANGA TENSEI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bangers&family=Noto+Sans+SC:wght@400;500;700;900&family=ZCOOL+KuaiLe&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Crect x='2' y='2' width='28' height='28' fill='none' stroke='%23111' stroke-width='3'/%3E%3Cellipse cx='16' cy='14' rx='10' ry='7' fill='%23fff' stroke='%23111' stroke-width='2'/%3E%3Cpath d='M12 20 L10 26 L17 21 Z' fill='%23fff' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <noscript>
+    <p style="max-width:640px;margin:40px auto;padding:20px;border:3px solid #141414;font-family:sans-serif">
+      本工具需要启用 JavaScript 才能在浏览器本地完成转换。This tool needs JavaScript enabled — all conversion happens locally in your browser.
+    </p>
+  </noscript>
+  <main id="app" class="page">
+
+    <!-- ===== 标题分镜 ===== -->
+    <header class="panel panel-hero speedlines-soft">
+      <div class="hero-status">
+        <span class="led-dot" id="systemDot" aria-hidden="true"></span>
+        <span class="status-strip" id="systemLabel" data-i18n="sysReady">系统就绪 · 全程本地处理</span>
+        <button class="btn-small lang-toggle" id="langToggle" type="button" aria-label="Switch language" data-i18n="langBtn">EN</button>
+      </div>
+      <h1 class="hero-title">
+        <span class="hero-title-zh">漫画转生</span>
+        <span class="hero-title-en">MANGA TENSEI!!</span>
+      </h1>
+      <p class="hero-sub" data-i18n="heroSub">所有转换都在你的浏览器里完成——文件绝不离开设备。</p>
+      <p class="hero-formats" data-i18n="heroFormats">Mihon · Tachiyomi 系 · Tachimanga · Aidoku · Paperback · Mangayomi</p>
+      <span class="sfx sfx-hero" aria-hidden="true" data-i18n="sfxHero">唰!</span>
+    </header>
+
+    <!-- ===== 第 1 格:选择文件 ===== -->
+    <section class="panel panel-tilt-l" id="stepFile">
+      <span class="panel-no" aria-hidden="true" data-i18n="panel1No">第1格</span>
+      <h2 class="panel-title"><span data-i18n="panel1Title">选择备份文件</span> <small>/ INPUT</small></h2>
+
+      <div id="drop" class="drop halftone-corner" tabindex="0" role="button" aria-label="选择或拖入备份文件">
+        <div class="bubble bubble-speech drop-bubble">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" />
+          </svg>
+          <span class="bubble-text" data-i18n="bubbleText">把备份文件丢进来!</span>
+          <span class="bubble-hint" data-i18n="bubbleHint">点击选择或直接拖入</span>
+        </div>
+        <p class="drop-exts">.tachibk / .proto.gz / .tmb / .aib / .pas4 / .backup</p>
+      </div>
+      <input type="file" id="fileInput" hidden accept=".tachibk,.gz,.tmb,.aib,.pas4,.backup,.zip" />
+
+      <div id="fileInfo" class="caption-box file-info" hidden>
+        <span class="led-dot on" aria-hidden="true"></span>
+        <span class="file-name" id="fileName"></span>
+        <span class="file-size" id="fileSize"></span>
+        <button class="btn-small" id="clearFile" type="button" data-i18n="clearBtn">移除</button>
+      </div>
+    </section>
+
+    <!-- ===== 第 2 格:格式对话 ===== -->
+    <section class="panel panel-tilt-r" id="stepFormat" hidden>
+      <span class="panel-no" aria-hidden="true" data-i18n="panel2No">第2格</span>
+      <h2 class="panel-title"><span data-i18n="panel2Title">确认格式</span> <small>/ FORMAT</small></h2>
+
+      <div class="convo">
+        <div class="bubble bubble-left">
+          <label class="bubble-label" for="srcFormat" data-i18n="srcLabel">源格式(已自动识别)</label>
+          <select id="srcFormat"></select>
+        </div>
+        <span class="sfx sfx-arrow" aria-hidden="true" data-i18n="sfxArrow">变!!</span>
+        <div class="bubble bubble-right">
+          <label class="bubble-label" for="dstFormat" data-i18n="dstLabel">目标格式</label>
+          <select id="dstFormat"></select>
+        </div>
+      </div>
+
+      <div id="stats" class="info-window" hidden></div>
+      <p id="targetNote" class="caption-box note" hidden></p>
+    </section>
+
+    <!-- ===== 第 3 格:转换 ===== -->
+    <section class="panel panel-tilt-l panel-convert" id="stepConvert" hidden>
+      <span class="panel-no" aria-hidden="true" data-i18n="panel3No">第3格</span>
+      <h2 class="panel-title"><span data-i18n="panel3Title">转换</span> <small>/ CONVERT</small></h2>
+
+      <div class="convert-stage speedlines" aria-live="polite">
+        <button class="burst-btn" id="convertBtn" type="button">
+          <span class="burst-zh" data-i18n="burstZh">转换并下载</span>
+          <span class="burst-en">GO!!</span>
+        </button>
+        <div class="dot-progress" id="progress" hidden aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+      <p id="statusLine" class="status" hidden></p>
+    </section>
+
+    <!-- ===== 页脚 ===== -->
+    <footer class="page-footer">
+      <span class="page-end" data-i18n="footerEnd">— 完 —</span>
+      <p>
+        <a href="https://github.com/Janlery/manga-tensei" target="_blank" rel="noopener">GitHub</a>
+        · MIT License · <span id="version">v0.2.0</span>
+      </p>
+    </footer>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
