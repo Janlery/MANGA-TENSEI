@@ -14,8 +14,6 @@ Switching phones, platforms, or manga apps shouldn't mean starting your shelf fr
 | :---: | :---: | :---: |
 | ![Initial UI](docs/screenshots/screenshot-initial.png) | ![Backup loaded](docs/screenshots/screenshot-loaded.png) | ![Conversion done](docs/screenshots/screenshot-converted.png) |
 
-> English UI preview: ![English UI](docs/screenshots/screenshot-english.png)
-
 ## What it does
 
 Manga apps don't speak each other's backup language: Mihon on Android uses protobuf, Aidoku on iOS uses property lists, Tachimanga ships a SQLite database inside a zip… This manga backup converter translates between them.
