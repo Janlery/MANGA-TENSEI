@@ -8,6 +8,14 @@
 
 **在线使用 → https://janlery.github.io/MANGA-TENSEI/**
 
+## 界面预览
+
+| 初始界面 | 加载备份后 | 转换完成后 |
+| :---: | :---: | :---: |
+| ![初始界面](docs/screenshots/screenshot-initial.png) | ![加载备份后](docs/screenshots/screenshot-loaded.png) | ![转换完成后](docs/screenshots/screenshot-converted.png) |
+
+> 英文界面预览: ![English UI](docs/screenshots/screenshot-english.png)
+
 ## 它能做什么
 
 不同漫画 App 的备份格式互不相通:安卓上的 Mihon 用 protobuf,iOS 上的 Aidoku 用 plist,Tachimanga 里装着 SQLite 数据库……本项目做的就是漫画备份格式转换,把它们翻译成彼此的语言。
