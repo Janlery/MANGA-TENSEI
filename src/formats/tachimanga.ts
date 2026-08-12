@@ -11,6 +11,7 @@
  * CAST(? AS INTEGER) to avoid float rounding in JS.
  */
 
+import JSZip from 'jszip';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
@@ -47,12 +48,43 @@ const int = (v: unknown, fallback = 0): number => {
 // ---------------------------------------------------------------------------
 
 export async function parseTachimanga(bytes: Uint8Array): Promise<CommonBackup> {
-  const outer = unzipSync(bytes);
-  const contentsZip = outer['contents.zip'];
-  if (!contentsZip) throw new Error('Tachimanga backup: contents.zip not found');
-  const inner = unzipSync(contentsZip);
-  const dbBytes = inner['tachimanga.db'];
-  if (!dbBytes) throw new Error('Tachimanga backup: tachimanga.db not found');
+  let outerZip: JSZip;
+  try {
+    outerZip = await JSZip.loadAsync(bytes);
+  } catch (err) {
+    throw new Error(`Failed to read outer ZIP: ${err}`);
+  }
+
+  const contentsZipEntry = outerZip.file('contents.zip');
+  if (!contentsZipEntry) {
+    throw new Error('Tachimanga backup: contents.zip not found');
+  }
+
+  let contentsZipData: Uint8Array;
+  try {
+    contentsZipData = await contentsZipEntry.async('uint8array');
+  } catch (err) {
+    throw new Error(`Failed to extract contents.zip: ${err}`);
+  }
+
+  let innerZip: JSZip;
+  try {
+    innerZip = await JSZip.loadAsync(contentsZipData);
+  } catch (err) {
+    throw new Error(`Failed to read inner ZIP: ${err}`);
+  }
+
+  const dbEntry = innerZip.file('tachimanga.db');
+  if (!dbEntry) {
+    throw new Error('Tachimanga backup: tachimanga.db not found');
+  }
+
+  let dbBytes: Uint8Array;
+  try {
+    dbBytes = await dbEntry.async('uint8array');
+  } catch (err) {
+    throw new Error(`Failed to extract tachimanga.db: ${err}`);
+  }
 
   const SQL = await sql();
   const db = new SQL.Database(dbBytes);
